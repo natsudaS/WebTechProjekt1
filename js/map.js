@@ -5,12 +5,12 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
   
   //Login-Abfrage
     //alert(Auth.isLoggedIn());
-
+/** 
     if (Auth.isLoggedIn()) {
       console.log("User ist eingeloggt, Favoriten können gespeichert werden.");
     } else {
       console.log("Nicht eingeloggt! Speicher von Favoriten nicht möglich.");
-    }
+    }*/
 
   //Map-Initialisierung
     const map = new LeafletMap('map').setView([51.1657, 10.4515], 6); //Deutschland

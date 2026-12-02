@@ -1,6 +1,6 @@
 //Hilfsfunktionen Login
-
-//alert("Login-Status: " + sessionStorage.getItem('isLoggedIn'))
+/** 
+alert("Login-Status: " + sessionStorage.getItem('isLoggedIn'))
 
 if (sessionStorage.getItem('isLoggedIn') === null) {
     sessionStorage.setItem('isLoggedIn', 'false');
@@ -27,5 +27,6 @@ function logout(e) {
     e.preventDefault();
     Auth.logout();
 }
-//Auth.login();
-//Auth.logout();
+Auth.login();
+Auth.logout(); 
+*/
