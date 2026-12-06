@@ -37,23 +37,49 @@
         </nav>
 
         <!-- Hauptinhalt -->
-        <main id="login" class="container my-4 flex-grow-1 content active">
-            <h1 class="display-5 fw-bold mb-4">Konto erstellen</h1>
-            <form>
-                <div class="mb-3">
-                    <label for="email" class="form-label">E-Mail-Adresse:</label>
-                    <input type="email" class="form-control" id="email" placeholder="E-Mail eingeben" required>
+        <main id="register" class="container my-4 flex-grow-1 content active">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-4">Konto erstellen</h1>
+            
+                    <form id="registrierungsForm" class="needs-validation" novalidate>
+            
+                        <div class="mb-3">
+                            <label for="email" class="form-label">E-Mail-Adresse</label>
+                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
+                            <div class="invalid-feedback">
+                                Bitte geben Sie eine gültige E-Mail-Adresse ein.
+                            </div>
+                        </div>
+            
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Passwort</label>
+                            <input type="password" class="form-control" id="password" name="password" minlength="5"
+                                autocomplete="new-password" aria-describedby="passwortHilfe" required>
+                            <div id="passwortHilfe" class="form-text">Mindestens 5 Zeichen.</div>
+                            <div class="invalid-feedback">
+                                Das Passwort muss mindestens 5 Zeichen lang sein.
+                            </div>
+                        </div>
+            
+                        <div class="mb-4">
+                            <label for="passwordWdh" class="form-label">Passwort bestätigen</label>
+                            <input type="password" class="form-control" id="passwordWdh" name="passwordWdh"
+                                autocomplete="new-password" required>
+                            <div class="invalid-feedback" id="bestaetigungFehler">
+                                Bitte bestätigen Sie Ihr Passwort.
+                            </div>
+                        </div>
+            
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">Registrieren</button>
+                            <a href="login.html" class="btn btn-outline-secondary">Zum Login</a>
+                        </div>
+            
+                    </form>
                 </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Passwort:</label>
-                    <input type="password" class="form-control" id="password" placeholder="Passwort eingeben" required>
-                </div>
-                <div class="mb-3">
-                    <span id="login-error-box" class="text-danger d-none">Bitte prüfen Sie Ihre E-Mail und Ihr Passwort</span>
-                </div>
-                <button type="submit" class="btn btn-primary" onclick="login(event)">Registrieren</button>
-                <a href="login.html" class="btn btn-secondary">Anmelden</a>
-            </form>
+            </div>
+
         </main>
 
         <!-- Footer -->
@@ -72,23 +98,59 @@
             const TEST_USER = "testuser@test.de";
             const TEST_PASSWORD = "12345";
 
-            const usernameInput = document.getElementById("email");
-            const passwordInput = document.getElementById("password");
-            const loginErrorBox = document.getElementById("login-error-box");
+            const form = document.getElementById("registrierungsForm");
+                const emailInput = document.getElementById("email");
+                const pswdInput = document.getElementById("password");
+                const pswdWdhInput = document.getElementById("passwordWdh");
+                const registerError = document.getElementById("bestaetigungFehler");
 
-            function login(e) {
-                e.preventDefault();
-
-                const enteredName = usernameInput.value.trim();
-                const enteredPassword = passwordInput.value.trim();
-                if (enteredName === TEST_USER && enteredPassword === TEST_PASSWORD) {
-                    Auth.login();
-                    loginErrorBox.classList.add("d-none");
-                    window.location.href = "index.html";
-                } else {
-                    loginErrorBox.classList.remove("d-none");
+                function pruefeUebereinstimmung() {
+                    if (pswdWdhInput.value === "") {
+                        pswdWdhInput.setCustomValidity("");
+                        registerError.textContent = "Bitte bestätigen Sie Ihr Passwort.";
+                    } else if (pswdWdhInput.value !== pswdInput.value) {
+                        pswdWdhInput.setCustomValidity("Die Passwörter stimmen nicht überein.");
+                        registerError.textContent = "Die Passwörter stimmen nicht überein.";
+                    } else {
+                        pswdWdhInput.setCustomValidity("");
+                    }
                 }
-            }
+
+                function markiere(input) {
+                    input.classList.toggle("is-valid", input.checkValidity());
+                    input.classList.toggle("is-invalid", !input.checkValidity());
+                }
+
+                emailInput.addEventListener("input", () => markiere(emailInput));
+
+                pswdInput.addEventListener("input", () => {
+                    markiere(pswdInput);
+                    
+                    if (pswdWdhInput.value !== "") {
+                        pruefeUebereinstimmung();
+                        markiere(pswdWdhInput);
+                    }
+                });
+
+                pswdWdhInput.addEventListener("input", () => {
+                    pruefeUebereinstimmung();
+                    markiere(pswdWdhInput);
+                });
+
+                form.addEventListener("submit", (e) => {
+                    pruefeUebereinstimmung();
+                    [emailInput, pswdInput, pswdWdhInput].forEach(markiere);
+
+                    if (!form.checkValidity()) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return;
+                    }
+
+                    e.preventDefault();
+                    alert(`Du bist registriert mit: ${emailInput.value.trim()}`);
+                });
+
         </script>
     </body>
 </html>
