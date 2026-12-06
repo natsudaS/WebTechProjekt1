@@ -78,8 +78,7 @@
         <script>
             const logoutBtn = document.getElementById("logout-button");
 
-            // Bootstrap-Klasse 'd-none' statt 'display-none' verwenden
-            if (typeof Auth !== "undefined" && !Auth.isLoggedIn()) {
+            if (!Auth.isLoggedIn()) {
                 logoutBtn.classList.add("d-none");
             }
         </script>

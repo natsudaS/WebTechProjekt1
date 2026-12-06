@@ -57,7 +57,7 @@
             <!-- Hinweis für Registrierung -->
             <div id="loginAd" class="alert alert-primary d-flex align-items-center justify-content-between flex-wrap gap-2" role="alert">
                 <span class="fs-5 fw-semibold mb-0">Legen Sie ein Konto bei uns an und speichern Sie Ihre Favoriten ab!</span>
-                <a href="login.html" class="btn btn-primary">Jetzt registrieren</a>
+                <a href="register.html" class="btn btn-primary">Jetzt registrieren</a>
             </div>
         </main>
 
@@ -76,10 +76,9 @@
         <script>
             const logoutBtn = document.getElementById("logout-button");
 
-            // Bootstrap-Klasse 'd-none' statt 'display-none' verwenden
-            /**  if (!Auth.isLoggedIn()) {
+            if (!Auth.isLoggedIn()) {
                 logoutBtn.classList.add("d-none");
-            }*/
+            }
         </script>
     </body>
 </html>
