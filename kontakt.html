@@ -38,40 +38,44 @@
 
         <!-- Hauptinhalt -->
         <main id="kontakt" class="container my-4 flex-grow-1 content active">
-            <h1 class="display-5 fw-bold mb-4">Kontakt</h1>
-            <p class="lead text-muted">Haben Sie Fragen? Kontaktieren Sie uns!</p>
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-4">Kontakt</h1>
+                    <p class="lead text-muted">Haben Sie Fragen? Kontaktieren Sie uns!</p>
 
-            <form id="kontaktForm" class="needs-validation" novalidate>
-                <div class="mb-3">
-                    <label for="name" class="form-label">Name</label>
-                    <input type="text" class="form-control" id="name" name="name" placeholder="Name eingeben">
-                    <div class="invalid-feedback">
-                        Bitte geben Sie Ihren Namen ein (mindestens 2 Zeichen).
-                    </div>
+                    <form id="kontaktForm" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="Name eingeben">
+                            <div class="invalid-feedback">
+                                Bitte geben Sie Ihren Namen ein (mindestens 2 Zeichen).
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">E-Mail-Adresse</label>
+                            <input type="email" class="form-control" id="email" name="email">
+                            <div class="invalid-feedback">
+                                Bitte geben Sie eine gültige E-Mail-Adresse ein.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Nachricht</label>
+                            <textarea class="form-control" id="message" name="massage" rows="4" minlength="10" placeholder="Ihre Nachricht" required></textarea>
+                            <div class="invalid-feedback">
+                                Bitte geben Sie eine Nachricht ein (mindestens 10 Zeichen).
+                            </div>
+                        </div>
+
+                        <div id="kontakt-success-box" class="alert alert-success d-none" role="alert">
+                            Vielen Dank! Ihre Nachricht wurde gesendet.
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Nachricht senden</button>
+                    </form>
                 </div>
-
-                <div class="mb-3">
-                    <label for="email" class="form-label">E-Mail-Adresse</label>
-                    <input type="email" class="form-control" id="email" name="email">
-                    <div class="invalid-feedback">
-                        Bitte geben Sie eine gültige E-Mail-Adresse ein.
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label for="message" class="form-label">Nachricht</label>
-                    <textarea class="form-control" id="message" name="massage" rows="4" minlength="10" placeholder="Ihre Nachricht" required></textarea>
-                    <div class="invalid-feedback">
-                        Bitte geben Sie eine Nachricht ein (mindestens 10 Zeichen).
-                    </div>
-                </div>
-
-                <div id="kontakt-success-box" class="alert alert-success d-none" role="alert">
-                    Vielen Dank! Ihre Nachricht wurde gesendet.
-                </div>
-
-                <button type="submit" class="btn btn-primary">Nachricht senden</button>
-            </form>
+            </div>
         </main>
 
         <!-- Footer -->
