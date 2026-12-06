@@ -38,22 +38,40 @@
 
         <!-- Hauptinhalt -->
         <main id="login" class="container my-4 flex-grow-1 content active">
-            <h1 class="display-5 fw-bold mb-4">Anmelden</h1>
-            <form>
-                <div class="mb-3">
-                    <label for="email" class="form-label">E-Mail-Adresse:</label>
-                    <input type="email" class="form-control" id="email" placeholder="E-Mail eingeben" required>
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-4">Anmelden</h1>
+
+                    <form id="anmeldungsForm" class="needs-validation" novalidate>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">E-Mail-Adresse</label>
+                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
+                            <div class="invalid-feedback">
+                                Bitte geben Sie eine gültige E-Mail-Adresse ein.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Passwort</label>
+                            <input type="password" class="form-control" id="password" name="password" minlength="5" autocomplete="current-password" aria-describedby="passwortHilfe" required>
+                            <div id="passwortHilfe" class="form-text">Mindestens 5 Zeichen.</div>
+                            <div class="invalid-feedback">
+                                Das Passwort muss mindestens 5 Zeichen lang sein.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div id="login-error-box" class="alert alert-danger d-none">Bitte prüfen Sie Ihre E-Mail und Ihr Passwort.</div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">Anmelden</button>
+                            <a href="register.html" class="btn btn-outline-secondary">Zur Registrierung</a>
+                        </div>
+                    </form>
                 </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Passwort:</label>
-                    <input type="password" class="form-control" id="password" placeholder="Passwort eingeben" required>
-                </div>
-                <div class="mb-3">
-                    <span id="login-error-box" class="text-danger d-none">Bitte prüfen Sie Ihre E-Mail und Ihr Passwort</span>
-                </div>
-                <button type="submit" class="btn btn-primary" onclick="login(event)">Einloggen</button>
-                <a href="register.html" class="btn btn-secondary">Registrieren</a>
-            </form>
+            </div>
         </main>
 
         <!-- Footer -->
@@ -72,23 +90,52 @@
             const TEST_USER = "testuser@test.de";
             const TEST_PASSWORD = "12345";
 
-            const usernameInput = document.getElementById("email");
-            const passwordInput = document.getElementById("password");
-            const loginErrorBox = document.getElementById("login-error-box");
+            const form = document.getElementById("anmeldungsForm");
+                const emailInput = document.getElementById("email");
+                const pswdInput = document.getElementById("password");
+                const loginError = document.getElementById("login-error-box");
 
-            function login(e) {
-                e.preventDefault();
-
-                const enteredName = usernameInput.value.trim();
-                const enteredPassword = passwordInput.value.trim();
-                if (enteredName === TEST_USER && enteredPassword === TEST_PASSWORD) {
-                    Auth.login();
-                    loginErrorBox.classList.add("d-none");
-                    window.location.href = "index.html";
-                } else {
-                    loginErrorBox.classList.remove("d-none");
+                function markiere(input) {
+                    input.classList.toggle("is-valid", input.checkValidity());
+                    input.classList.toggle("is-invalid", !input.checkValidity());
                 }
-            }
+
+                function verbergeLoginFehler() {
+                    loginError.classList.add("d-none");
+                }
+
+                [emailInput, pswdInput].forEach((input) => {
+                    input.addEventListener("input", () => {
+                        markiere(input);
+                        verbergeLoginFehler();
+                    });
+                });                
+
+                form.addEventListener("submit", (e) => {
+                    [emailInput, pswdInput].forEach(markiere);
+
+                    if (!form.checkValidity()) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    const enteredEmail = emailInput.value.trim();
+                    const enteredPassword = pswdInput.value;
+
+                    if (enteredEmail === TEST_USER && enteredPassword === TEST_PASSWORD) {
+                        e.preventDefault();
+                        console.log("check entered");
+                        verbergeLoginFehler();
+                        Auth.login();
+                        window.location.href = "index.html";
+                    } else {
+                        e.preventDefault();
+                        loginError.classList.remove("d-none");
+                        pswdInput.value = "";
+                        pswdInput.classList.remove("is-valid", "is-invalid");
+                        pswdInput.focus();
+                    }
+                });
         </script>
     </body>
 </html>
