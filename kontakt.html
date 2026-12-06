@@ -40,19 +40,36 @@
         <main id="kontakt" class="container my-4 flex-grow-1 content active">
             <h1 class="display-5 fw-bold mb-4">Kontakt</h1>
             <p class="lead text-muted">Haben Sie Fragen? Kontaktieren Sie uns!</p>
-            <form>
+
+            <form id="kontaktForm" class="needs-validation" novalidate>
                 <div class="mb-3">
-                    <label for="name" class="form-label">Name:</label>
-                    <input type="text" class="form-control" id="name" placeholder="Name eingeben">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Name eingeben">
+                    <div class="invalid-feedback">
+                        Bitte geben Sie Ihren Namen ein (mindestens 2 Zeichen).
+                    </div>
                 </div>
+
                 <div class="mb-3">
-                    <label for="email" class="form-label">E-Mail-Adresse:</label>
-                    <input type="email" class="form-control" id="email" placeholder="E-Mail eingeben">
+                    <label for="email" class="form-label">E-Mail-Adresse</label>
+                    <input type="email" class="form-control" id="email" name="email">
+                    <div class="invalid-feedback">
+                        Bitte geben Sie eine gültige E-Mail-Adresse ein.
+                    </div>
                 </div>
+
                 <div class="mb-3">
-                    <label for="message" class="form-label">Nachricht:</label>
-                    <textarea class="form-control" id="message" rows="4" placeholder="Ihre Nachricht"></textarea>
+                    <label for="message" class="form-label">Nachricht</label>
+                    <textarea class="form-control" id="message" name="massage" rows="4" minlength="10" placeholder="Ihre Nachricht" required></textarea>
+                    <div class="invalid-feedback">
+                        Bitte geben Sie eine Nachricht ein (mindestens 10 Zeichen).
+                    </div>
                 </div>
+
+                <div id="kontakt-success-box" class="alert alert-success d-none" role="alert">
+                    Vielen Dank! Ihre Nachricht wurde gesendet.
+                </div>
+
                 <button type="submit" class="btn btn-primary">Nachricht senden</button>
             </form>
         </main>
@@ -71,10 +88,60 @@
 
         <script>
             const logoutBtn = document.getElementById("logout-button");
-
             if (!Auth.isLoggedIn()) {
                 logoutBtn.classList.add("d-none");
             }
+
+            
+            const form = document.getElementById("kontaktForm");
+            const nameInput = document.getElementById("name");
+            const emailInput = document.getElementById("email");
+            const messageInput = document.getElementById("message");
+            const successBox = document.getElementById("kontakt-success-box");
+            const felder = [nameInput, emailInput, messageInput];
+
+            function pruefeLeerzeichen(input) {
+                if (input.type === "email") return;
+                input.setCustomValidity(
+                    input.value.length > 0 && input.value.trim() === ""
+                    ? "Nur Leerzeichen sind nicht erlaubt."                        : ""
+                );
+            }
+
+            function markiere(input) {
+                pruefeLeerzeichen(input);
+                input.classList.toggle("is-valid", input.checkValidity());
+                input.classList.toggle("is-invalid", !input.checkValidity());
+            }
+
+            felder.forEach((input) => {
+                input.addEventListener("input", () => {
+                    markiere(input);
+                    successBox.classList.add("d-none");
+                });
+            });
+
+            form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                felder.forEach(markiere);
+
+                if (!form.checkValidity()) {
+                    form.querySelector(".is-invalid").focus();
+                    return;
+                }
+
+                const daten = {
+                    name: nameInput.value.trim(),
+                    email: emailInput.value.trim(),
+                    message: messageInput.value.trim()
+                };
+                
+                console.log("Nachricht:", daten); // hier später fetch(...) einsetzen
+
+                form.reset();
+                felder.forEach((input) => input.classList.remove("is-valid", "is-invalid"));
+                successBox.classList.remove("d-none");
+            });
         </script>
     </body>
 </html>
