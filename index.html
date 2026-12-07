@@ -75,9 +75,14 @@
 
         <script>
             const logoutBtn = document.getElementById("logout-button");
+            const loginAd = document.getElementById("loginAd");
 
             if (typeof Auth !== "undefined" && !Auth.isLoggedIn()) {
                 logoutBtn.classList.add("d-none");
+            }
+
+            if (Auth.isLoggedIn()){
+                loginAd.classList.add("d-none");
             }
         </script>
     </body>
