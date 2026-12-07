@@ -148,6 +148,7 @@
                     [emailInput, pswdInput, pswdWdhInput].forEach(markiere);
 
                     if (!form.checkValidity()) {
+                        e.preventDefault();
                         return;
                     }
 

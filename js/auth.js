@@ -28,5 +28,5 @@ function logout(e) {
     Auth.logout();
 }
 
-Auth.login();
+//Auth.login();
 //Auth.logout(); 

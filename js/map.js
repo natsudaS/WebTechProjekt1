@@ -179,20 +179,20 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
   //Favoriten-SideBar
     function renderSidebar() { 
       console.log("renderSidebar() called");
-      const mapContents = document.getElementById("mapContents"); 
+      const mapCard = document.getElementById("mapCard"); 
 
-      if (!mapContents) return;
+      if (!mapCard) return;
 
       let aside = document.getElementById("favorites");
       let ul;
 
       if (!aside){
-        const loginAd = document.getElementById("loginAd");
-        loginAd.classList.add("display-none");
+        /*const loginAd = document.getElementById("loginAd");
+        loginAd.classList.add("display-none");*/
 
         aside = document.createElement("aside");
         aside.id = "favorites";
-        mapContents.appendChild(aside);
+        mapCard.appendChild(aside);
 
         const heading = document.createElement("h4");
         heading.textContent = "Meine Favoriten";
@@ -213,8 +213,14 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
         }
       }
       
-      if (ul) {
-        renderFavoritesList();
+      if (aside.parentElement !== mapCard) {
+        mapCard.appendChild(aside);
+      }
+
+      if (ul) renderFavoritesList();
+
+      if (typeof map !== "undefined") {
+        setTimeout(() => map.invalidateSize(), 0);
       }
     }
 
