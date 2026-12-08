@@ -18,54 +18,19 @@
    height: 65vh;
  }
 
+ /* Höhe an die Karte koppeln: dafür hat Bootstrap keine vh-Utilities (nur vh-100) */
  aside#favorites {
   height: 65vh;
   min-height: 400px;
-   background-color: #f8f9fa;
-   padding: 15px;
-   border-radius: 8px;
-   overflow-y: auto;
-   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
  }
 
- .btn-clear-all {
-   background-color: #d9534f;
-   color: white;
-   border: none;
-   padding: 8px 12px;
-   border-radius: 4px;
-   cursor: pointer;
-   margin-bottom: 12px;
-   width: 100%;
+ /* Löschen-× der Favoriten: beim Hover rot hinterlegt mit weißem Kreuz.
+    Bootstrap bietet keine Hover-Hintergrund-Utilities, daher eigenes CSS. */
+ .fav-delete:hover {
+  --bs-btn-close-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e");
+  background-color: var(--bs-danger);
+  opacity: 1;
  }
-
-  #fav-list { 
-    list-style: none; 
-    padding: 0; 
-    margin: 0; 
-  } 
-      
-  .fav-item { 
-    background: white; 
-    font-size: 12px;
-    padding: 10px;
-    margin-bottom: 8px; 
-    border-radius: 6px; 
-    border-left: 4px solid #e74c3c; 
-    cursor: pointer; 
-    transition: transform 0.15s ease, box-shadow 0.15s ease; } 
-         
-  .fav-item:hover { 
-    transform: translateY(-2px); 
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1); } 
-        
-  .fav-item h4 { 
-    margin: 0 0 5px 0; 
-    font-size: 14px; } 
-        
-  .fav-item p { 
-    margin: 0; 
-    color: #666; }
 
 @media (orientation: portrait),
 (max-width: 768px) {

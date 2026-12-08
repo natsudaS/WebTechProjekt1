@@ -43,7 +43,6 @@ a.text-dark:hover, a.text-dark:focus { color: #121416 !important; }
 .text-center { text-align: center !important; }
 .p-4 { padding: 1.5rem !important; }
 .mt-3 { margin-top: 1rem !important; }
-.display-none { display: none; }
 
 span#login-error-box { color: red; }
 

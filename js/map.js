@@ -187,27 +187,38 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
       let ul;
 
       if (!aside){
-        /*const loginAd = document.getElementById("loginAd");
-        loginAd.classList.add("display-none");*/
-
+        //Bootstrap: heller Hintergrund, Innenabstand, abgerundet, Schatten, scrollbar
         aside = document.createElement("aside");
         aside.id = "favorites";
+        aside.className = "bg-light p-3 rounded shadow-sm overflow-auto";
         mapCard.appendChild(aside);
 
         const heading = document.createElement("h4");
+        heading.className = "h5 mb-3";
         heading.textContent = "Meine Favoriten";
         aside.appendChild(heading);
 
+        //Bootstrap-Button, volle Breite, versteckt solange keine Favoriten
         const clearAllBtn = document.createElement("button");
         clearAllBtn.id = "btn-delete";
-        clearAllBtn.classList.add("display-none");
+        clearAllBtn.type = "button";
+        clearAllBtn.className = "btn btn-outline-danger btn-sm w-100 mb-3 d-none";
+        //Listener nur einmal registrieren (nicht bei jedem Neuzeichnen der Liste)
+        clearAllBtn.addEventListener('click', () => {
+          favoritesMap.clear();
+          stationMarkersMap.forEach((marker) => marker.setIcon(defaultIcon));
+          saveFavoritesToSession();
+          renderFavoritesList();
+        });
         aside.appendChild(clearAllBtn);
 
-        ul = document.createElement("ul");
+        //Bootstrap List-Group statt eigener Listen-Styles
+        ul = document.createElement("div");
         ul.id = "fav-list";
+        ul.className = "list-group";
         aside.appendChild(ul);
       } else {
-        ul = aside.querySelector("ul");
+        ul = document.getElementById("fav-list");
         if (ul) {
             ul.innerHTML = "";
         }
@@ -232,46 +243,56 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
       const ul = document.getElementById("fav-list");
 
       ul.innerHTML = "";
-      clearAllBtn.style.display = "none";
+      clearAllBtn.classList.add("d-none");
 
       if (favoritesMap.size === 0){
-        const li = document.createElement('li');
-        li.className = "fav-item"
-        li.textContent = "Noch keine Favoriten gespeichert";
-        ul.appendChild(li);
+        const empty = document.createElement('p');
+        empty.className = "text-muted small mb-0";
+        empty.textContent = "Noch keine Favoriten gespeichert";
+        ul.appendChild(empty);
         return;
       }
 
       favoritesMap.forEach((station, stationId) => {
-        const li = document.createElement('li');
-        li.className = "fav-item";
-        li.innerHTML = ` <b>${station.operator || 'Ladesäule'}, ID:${station.station_id || 'Unknown'}</b><br /> ${station.charging_type || ''}, ${station.post_code || ''} `; 
+        //List-Group-Eintrag mit zwei Buttons nebeneinander: Text (zur Säule springen) und Löschen-Kreuz
+        const item = document.createElement('div');
+        item.className = "list-group-item list-group-item-action d-flex align-items-center gap-2";
 
-        li.addEventListener('click', () => { 
-          if (station.lat && station.lon) { 
-            map.setView([station.lat, station.lon], 14); 
-            const marker = stationMarkersMap.get(stationId); 
-            if (marker) { marker.openPopup(); } 
-          } 
-        }); 
+        //Text-Button: sieht aus wie normaler Text, ist aber per Maus und Tastatur bedienbar
+        const showBtn = document.createElement('button');
+        showBtn.type = "button";
+        showBtn.className = "btn btn-link text-reset text-decoration-none text-start small p-0 flex-grow-1";
+        showBtn.innerHTML = ` <b>${station.operator || 'Ladesäule'}, ID:${station.station_id || 'Unknown'}</b><br /> ${station.charging_type || ''}, ${station.post_code || ''} `;
 
-        ul.appendChild(li);
-
-        const clearAllBtn = document.getElementById("btn-delete");
-        clearAllBtn.style.display = 'block';
-        clearAllBtn.className = 'btn-clear-all';
-        clearAllBtn.textContent = `Alle Einträge löschen (${favoritesMap.size})`;
-          
-        clearAllBtn.addEventListener('click', () => {
-          favoritesMap.clear();
-          stationMarkersMap.forEach((marker) => {
-            const isFav = favoritesMap.has(stationId);
-            marker.setIcon(isFav ? favoriteIcon : defaultIcon);
-          });
-          saveFavoritesToSession();
-          renderFavoritesList(); 
+        showBtn.addEventListener('click', () => {
+          if (station.lat && station.lon) {
+            map.setView([station.lat, station.lon], 14);
+            const marker = stationMarkersMap.get(stationId);
+            if (marker) { marker.openPopup(); }
+          }
         });
+
+        //Bootstrap-Schließen-Button (kleines ×) zum Entfernen dieses einen Favoriten
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn-close fav-delete";
+        deleteBtn.setAttribute('aria-label', 'Favorit entfernen');
+        deleteBtn.title = "Favorit entfernen";
+
+        deleteBtn.addEventListener('click', () => {
+          favoritesMap.delete(stationId);
+          const marker = stationMarkersMap.get(stationId);
+          if (marker) { marker.setIcon(defaultIcon); }
+          saveFavoritesToSession();
+          renderFavoritesList();
+        });
+
+        item.append(showBtn, deleteBtn);
+        ul.appendChild(item);
       });
+
+      clearAllBtn.textContent = `Alle Einträge löschen (${favoritesMap.size})`;
+      clearAllBtn.classList.remove("d-none");
     }
 
     //delay für weniger häufige API-Calls
