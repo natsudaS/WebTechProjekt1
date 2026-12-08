@@ -2,6 +2,7 @@
 
 //nötige Imports
 import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
+import {initStationCards, showCityStations} from './stationCards.js';
   
   //Login-Abfrage
     //alert(Auth.isLoggedIn());
@@ -26,7 +27,7 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
   //Arbeitsspeicher
     let citiesData = [];
 
-    const loadedCities = new Set();
+    const cityStationLoads = new Map(); //Stadt-Slug -> Promise des Ladevorgangs (jede Stadt nur einmal laden)
 
     function loadFavoritesFromSession() {
       const saved = sessionStorage.getItem('favoritesMap');
@@ -99,31 +100,86 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
             cityMarker.on('pointerover', function () { this.openPopup(); });
             cityMarker.on('pointerout', function () { this.closePopup(); });
 
-            cityMarker.on('click', () => { 
-              map.setView([city.geo.lat, city.geo.lon], 10); 
-            });
-              
-            cityLayer.addLayer(cityMarker); 
-          } 
-        }); 
+            cityMarker.on('click', () => selectCity(city));
+
+            cityLayer.addLayer(cityMarker);
+          }
+        });
+
+        fillCitySelect(cities);
       } catch (error) {
-        console.error('Fehler beim Laden der Städte-Marker:', error); 
+        console.error('Fehler beim Laden der Städte-Marker:', error);
       }
 
       if(Auth.isLoggedIn()){
         renderSidebar();
       }
-    }   
+    }
+
+  //Stadt-Auswahl über den Kacheln: alphabetisch sortiert, Start mit der größten Stadt (erste in der API-Liste)
+    const citySelect = document.getElementById("citySelect");
+
+    function fillCitySelect(cities) {
+      if (cities.length === 0) {
+        citySelect.innerHTML = '<option value="">Städte konnten nicht geladen werden</option>';
+        return;
+      }
+
+      citySelect.innerHTML = "";
+      cities
+        .slice()
+        .sort((a, b) => a.name_de.localeCompare(b.name_de, "de"))
+        .forEach((city) => citySelect.add(new Option(city.name_de, city.slug)));
+
+      citySelect.disabled = false;
+      citySelect.value = cities[0].slug;
+      showCityStations(cities[0]);
+    }
+
+    citySelect.addEventListener("change", () => {
+      const city = citiesData.find((c) => c.slug === citySelect.value);
+      if (city) selectCity(city);
+    });
+
+    //Stadt wählen (Dropdown oder Städtemarker): Karte hinzoomen und Kacheln laden
+    function selectCity(city) {
+      citySelect.value = city.slug;
+      if (city.geo?.lat && city.geo?.lon) {
+        map.setView([city.geo.lat, city.geo.lon], 10);
+      }
+      showCityStations(city);
+    }
+
+    //Kachel angeklickt: zur Säule zoomen und ihren Marker hervorheben
+    async function showStationOnMap(station, city) {
+      if (!station?.lat || !station?.lon) return;
+
+      document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
+      map.setView([station.lat, station.lon], 16);
+
+      //Marker der Stadt laden (falls noch nicht geschehen) und Säulen-Ebene sofort zeigen
+      await loadCityStations(city.slug);
+      if (map.hasLayer(cityLayer)) map.removeLayer(cityLayer);
+      if (!map.hasLayer(stationsLayer)) map.addLayer(stationsLayer);
+
+      stationMarkersMap.get(station.station_id)?.openTooltip();
+    }
+
+    initStationCards(showStationOnMap);
 
   //Ladesäulenmarker (Zoomstufe > 9)
-    async function loadCityStations(citySlug) { 
-      console.log("loadCityStations called", citySlug, loadedCities);
+    //gibt ein Promise zurück, damit man auf das Laden warten kann (z.B. beim Klick auf eine Kachel)
+    function loadCityStations(citySlug) {
+      if (!cityStationLoads.has(citySlug)) {
+        cityStationLoads.set(citySlug, fetchCityStations(citySlug));
+      }
+      return cityStationLoads.get(citySlug);
+    }
 
-      if (loadedCities.has(citySlug)) return;
-      
-      loadedCities.add(citySlug);
+    async function fetchCityStations(citySlug) {
+      console.log("fetchCityStations called", citySlug);
 
-      try { 
+      try {
         const responseCharging = await fetch(`https://infranode.dev/api/v1/cities/${citySlug}/charging`);
 
         if (!responseCharging.ok) {
@@ -176,64 +232,26 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
       } 
     }
 
-  //Favoriten-SideBar
-    function renderSidebar() { 
+  //Favoriten-SideBar (Markup steht in index.html, hier nur einblenden und befüllen)
+    function renderSidebar() {
       console.log("renderSidebar() called");
-      const mapCard = document.getElementById("mapCard"); 
 
-      if (!mapCard) return;
+      //Sidebar-Spalte (ab "lg") und Herz-Button (darunter) einblenden
+      document.getElementById("favoritesCol").classList.remove("d-none");
+      document.getElementById("favoritesFab").classList.remove("d-none");
 
-      let aside = document.getElementById("favorites");
-      let ul;
+      //renderSidebar läuft nur einmal pro Seitenaufruf -> Listener wird nur einmal registriert
+      document.getElementById("btn-delete").addEventListener('click', () => {
+        favoritesMap.clear();
+        stationMarkersMap.forEach((marker) => marker.setIcon(defaultIcon));
+        saveFavoritesToSession();
+        renderFavoritesList();
+      });
 
-      if (!aside){
-        //Grid-Spalte für die Sidebar: mobil volle Breite, ab "lg" ein Drittel neben der Karte
-        const sidebarCol = document.createElement("div");
-        sidebarCol.className = "col-12 col-lg-4";
-        mapCard.appendChild(sidebarCol);
+      renderFavoritesList();
 
-        //Bootstrap: heller Hintergrund, Innenabstand, abgerundet, Schatten, scrollbar
-        aside = document.createElement("aside");
-        aside.id = "favorites";
-        aside.className = "bg-light p-3 rounded shadow-sm overflow-auto";
-        sidebarCol.appendChild(aside);
-
-        const heading = document.createElement("h4");
-        heading.className = "h5 mb-3";
-        heading.textContent = "Meine Favoriten";
-        aside.appendChild(heading);
-
-        //Bootstrap-Button, volle Breite, versteckt solange keine Favoriten
-        const clearAllBtn = document.createElement("button");
-        clearAllBtn.id = "btn-delete";
-        clearAllBtn.type = "button";
-        clearAllBtn.className = "btn btn-outline-danger btn-sm w-100 mb-3 d-none";
-        //Listener nur einmal registrieren (nicht bei jedem Neuzeichnen der Liste)
-        clearAllBtn.addEventListener('click', () => {
-          favoritesMap.clear();
-          stationMarkersMap.forEach((marker) => marker.setIcon(defaultIcon));
-          saveFavoritesToSession();
-          renderFavoritesList();
-        });
-        aside.appendChild(clearAllBtn);
-
-        //Bootstrap List-Group statt eigener Listen-Styles
-        ul = document.createElement("div");
-        ul.id = "fav-list";
-        ul.className = "list-group";
-        aside.appendChild(ul);
-      } else {
-        ul = document.getElementById("fav-list");
-        if (ul) {
-            ul.innerHTML = "";
-        }
-      }
-
-      if (ul) renderFavoritesList();
-
-      if (typeof map !== "undefined") {
-        setTimeout(() => map.invalidateSize(), 0);
-      }
+      //Karte ist durch die Sidebar schmaler geworden -> Leaflet die neue Größe mitteilen
+      setTimeout(() => map.invalidateSize(), 0);
     }
 
     //Favoritenliste
@@ -245,6 +263,7 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
 
       ul.innerHTML = "";
       clearAllBtn.classList.add("d-none");
+      document.getElementById("favoritesCount").textContent = favoritesMap.size; //Zahl am Herz-Button
 
       if (favoritesMap.size === 0){
         const empty = document.createElement('p');
@@ -266,10 +285,13 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
         showBtn.innerHTML = ` <b>${station.operator || 'Ladesäule'}, ID:${station.station_id || 'Unknown'}</b><br /> ${station.charging_type || ''}, ${station.post_code || ''} `;
 
         showBtn.addEventListener('click', () => {
+          //mobil: ausgeklappte Seitenleiste schließen, damit die Karte sichtbar ist
+          bootstrap.Offcanvas.getInstance(document.getElementById("favorites"))?.hide();
+
           if (station.lat && station.lon) {
             map.setView([station.lat, station.lon], 14);
             const marker = stationMarkersMap.get(stationId);
-            if (marker) { marker.openPopup(); }
+            if (marker) { marker.openTooltip(); }
           }
         });
 

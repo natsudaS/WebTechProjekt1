@@ -2,10 +2,24 @@
 /* Layout (Spalten, Abstände), Rundung, Schatten und Hintergrund kommen von Bootstrap.
    Hier stehen nur noch die Höhen, denn Bootstrap hat keine vh-Utilities (nur vh-100). */
 
- #map,
- aside#favorites {
+ #map {
    height: 65vh;
    min-height: 400px;
+ }
+
+ /* Favoriten-Sidebar neben der Karte gleich hoch wie die Karte (nur ab "lg";
+    darunter steckt sie in der ausklappbaren Seitenleiste und scrollt dort) */
+ @media (min-width: 992px) {
+  #favoritesPanel {
+    height: 65vh;
+    min-height: 400px;
+  }
+ }
+
+ /* Herz-Button über der Karte halten: Leaflet-Bedienelemente haben z-index bis 1000,
+    Bootstraps z-Utilities gehen nur bis 3 */
+ .fav-fab {
+  z-index: 1030;
  }
 
  /* Löschen-× der Favoriten: beim Hover rot hinterlegt mit weißem Kreuz.
@@ -16,16 +30,10 @@
   opacity: 1;
  }
 
-/* Unterhalb von Bootstraps "lg"-Breakpoint (992px) stehen Karte und Sidebar untereinander:
-   Karte etwas niedriger, Sidebar nur so hoch wie nötig */
+/* Unterhalb von Bootstraps "lg"-Breakpoint (992px): Karte etwas niedriger,
+   damit die Kacheln darunter schneller ins Bild kommen */
 @media (max-width: 991.98px) {
   #map {
     height: 50vh;
-  }
-
-  aside#favorites {
-    height: auto;
-    min-height: 0;
-    max-height: 40vh;
   }
 }
