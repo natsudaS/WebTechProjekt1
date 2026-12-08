@@ -187,11 +187,16 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
       let ul;
 
       if (!aside){
+        //Grid-Spalte für die Sidebar: mobil volle Breite, ab "lg" ein Drittel neben der Karte
+        const sidebarCol = document.createElement("div");
+        sidebarCol.className = "col-12 col-lg-4";
+        mapCard.appendChild(sidebarCol);
+
         //Bootstrap: heller Hintergrund, Innenabstand, abgerundet, Schatten, scrollbar
         aside = document.createElement("aside");
         aside.id = "favorites";
         aside.className = "bg-light p-3 rounded shadow-sm overflow-auto";
-        mapCard.appendChild(aside);
+        sidebarCol.appendChild(aside);
 
         const heading = document.createElement("h4");
         heading.className = "h5 mb-3";
@@ -222,10 +227,6 @@ import {DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
         if (ul) {
             ul.innerHTML = "";
         }
-      }
-      
-      if (aside.parentElement !== mapCard) {
-        mapCard.appendChild(aside);
       }
 
       if (ul) renderFavoritesList();

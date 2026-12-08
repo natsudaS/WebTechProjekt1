@@ -1,27 +1,11 @@
 /*map spezifisches CSS*/
- #mapContents {
-   font-family: sans-serif;
- }
+/* Layout (Spalten, Abstände), Rundung, Schatten und Hintergrund kommen von Bootstrap.
+   Hier stehen nur noch die Höhen, denn Bootstrap hat keine vh-Utilities (nur vh-100). */
 
- #mapCard {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
-  gap: 15px;
- }
-
- #map {
-   width: auto;
-   min-height: 400px;
-   border-radius: 8px;
-   background-color: #e9ecef;
-   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-   height: 65vh;
- }
-
- /* Höhe an die Karte koppeln: dafür hat Bootstrap keine vh-Utilities (nur vh-100) */
+ #map,
  aside#favorites {
-  height: 65vh;
-  min-height: 400px;
+   height: 65vh;
+   min-height: 400px;
  }
 
  /* Löschen-× der Favoriten: beim Hover rot hinterlegt mit weißem Kreuz.
@@ -32,12 +16,9 @@
   opacity: 1;
  }
 
-@media (orientation: portrait),
-(max-width: 768px) {
-  #mapCard {
-    grid-template-columns: 1fr;
-  }
-
+/* Unterhalb von Bootstraps "lg"-Breakpoint (992px) stehen Karte und Sidebar untereinander:
+   Karte etwas niedriger, Sidebar nur so hoch wie nötig */
+@media (max-width: 991.98px) {
   #map {
     height: 50vh;
   }

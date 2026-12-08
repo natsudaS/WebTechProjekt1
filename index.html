@@ -48,9 +48,15 @@
             </div>
             
             <!-- Karten-Container -->
-            <div id="mapContents" class="card shadow-sm mb-4"> 
-                <div id="mapCard" class="card-body p-0">
-                    <div id="map" class="rounded"></div>
+            <!-- Bootstrap-Grid: Karte nimmt die ganze Breite ein; ab "lg" (≥ 992px) steht die
+                 Favoriten-Sidebar (per JS eingefügt, col-lg-4) rechts daneben, darunter untereinander -->
+            <div id="mapContents" class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div id="mapCard" class="row g-3">
+                        <div class="col-12 col-lg">
+                            <div id="map" class="rounded shadow-sm bg-body-secondary"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
