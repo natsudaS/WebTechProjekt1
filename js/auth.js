@@ -28,5 +28,12 @@ function logout(e) {
     Auth.logout();
 }
 
+//Navigation: eingeloggt -> "Abmelden" zeigen, ausgeloggt -> "Login" zeigen (auf allen Seiten)
+document.addEventListener("DOMContentLoaded", () => {
+    const loggedIn = Auth.isLoggedIn();
+    document.getElementById("logout-button")?.classList.toggle("d-none", !loggedIn);
+    document.getElementById("login-button")?.classList.toggle("d-none", loggedIn);
+});
+
 //Auth.login();
 //Auth.logout(); 

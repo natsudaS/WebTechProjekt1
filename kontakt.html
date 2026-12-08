@@ -22,13 +22,14 @@
                             <a class="nav-link" href="index.html">Startseite</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="login.html">Login</a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link active" aria-current="page" href="kontakt.html">Kontakt</a>
                         </li>
+                        <!-- Login- und Abmelden-Button teilen sich den Platz: js/auth.js zeigt je nach Login-Status einen davon -->
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-outline-primary btn-sm" id="login-button" href="login.html">Login</a>
+                        </li>
                         <li class="nav-item logout-form ms-lg-2">
-                            <button class="btn btn-outline-danger btn-sm" type="button" id="logout-button" onclick="logout(event)">Abmelden</button>
+                            <button class="btn btn-outline-danger btn-sm d-none" type="button" id="logout-button" onclick="logout(event)">Abmelden</button>
                         </li>
                     </ul>
                 </div>
@@ -93,10 +94,6 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
         <script>
-            const logoutBtn = document.getElementById("logout-button");
-            if (typeof Auth !== "undefined" && !Auth.isLoggedIn()) {
-                logoutBtn.classList.add("d-none");
-            }
 
             
             const form = document.getElementById("kontaktForm");
