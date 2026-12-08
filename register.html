@@ -42,9 +42,12 @@
                     <h1 class="h2 mb-4">Konto erstellen</h1>
             
                     <form id="registrierungsForm" class="needs-validation" novalidate>
-            
+
+                        <!-- Legende für die Pflichtfeld-Markierung -->
+                        <p class="small text-muted mb-3"><span class="text-danger" aria-hidden="true">*</span> Pflichtfeld</p>
+
                         <div class="mb-3">
-                            <label for="email" class="form-label">E-Mail-Adresse</label>
+                            <label for="email" class="form-label">E-Mail-Adresse <span class="text-danger" aria-hidden="true">*</span></label>
                             <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
                             <div class="invalid-feedback">
                                 Bitte geben Sie eine gültige E-Mail-Adresse ein.
@@ -52,7 +55,7 @@
                         </div>
             
                         <div class="mb-3">
-                            <label for="password" class="form-label">Passwort</label>
+                            <label for="password" class="form-label">Passwort <span class="text-danger" aria-hidden="true">*</span></label>
                             <input type="password" class="form-control" id="password" name="password" minlength="5"
                                 autocomplete="new-password" aria-describedby="passwortHilfe" required>
                             <div id="passwortHilfe" class="form-text">Mindestens 5 Zeichen.</div>
@@ -61,12 +64,32 @@
                             </div>
                         </div>
             
-                        <div class="mb-4">
-                            <label for="passwordWdh" class="form-label">Passwort bestätigen</label>
+                        <div class="mb-3">
+                            <label for="passwordWdh" class="form-label">Passwort bestätigen <span class="text-danger" aria-hidden="true">*</span></label>
                             <input type="password" class="form-control" id="passwordWdh" name="passwordWdh"
                                 autocomplete="new-password" required>
                             <div class="invalid-feedback" id="bestaetigungFehler">
                                 Bitte bestätigen Sie Ihr Passwort.
+                            </div>
+                        </div>
+
+                        <!-- Heimatstadt (optional): Optionen werden per JS aus /api/v1/cities geladen -->
+                        <div class="mb-3">
+                            <label for="heimatstadt" class="form-label">Heimatstadt</label>
+                            <select class="form-select" id="heimatstadt" name="heimatstadt" aria-describedby="heimatstadtHilfe" disabled>
+                                <option value="">Städte werden geladen …</option>
+                            </select>
+                            <div id="heimatstadtHilfe" class="form-text">Optional. Die Karte kann später direkt zu Ihrer Stadt springen.</div>
+                        </div>
+
+                        <!-- Zustimmung zur Datenschutzerklärung (Pflicht) -->
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="datenschutz" name="datenschutz" aria-describedby="datenschutzFehler" required>
+                            <label class="form-check-label" for="datenschutz">
+                                Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und stimme ihr zu. <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            <div id="datenschutzFehler" class="invalid-feedback">
+                                Bitte stimmen Sie der Datenschutzerklärung zu.
                             </div>
                         </div>
             
@@ -108,6 +131,44 @@
                 const pswdInput = document.getElementById("password");
                 const pswdWdhInput = document.getElementById("passwordWdh");
                 const registerError = document.getElementById("bestaetigungFehler");
+                const datenschutzCheckbox = document.getElementById("datenschutz");
+                const heimatstadtSelect = document.getElementById("heimatstadt");
+
+                //Heimatstadt-Dropdown mit den Städten aus der API füllen
+                //(nutzt denselben sessionStorage-Cache "citiesData" wie die Karte in js/map.js)
+                async function ladeStaedte() {
+                    try {
+                        let cities = JSON.parse(sessionStorage.getItem("citiesData") || "null");
+
+                        if (!Array.isArray(cities) || cities.length === 0) {
+                            const response = await fetch("https://infranode.dev/api/v1/cities");
+                            if (!response.ok) {
+                                throw new Error(`HTTP-Fehler! Status: ${response.status}`);
+                            }
+                            const responseData = await response.json();
+                            cities = Array.isArray(responseData?.data) ? responseData.data : [];
+                            if (cities.length > 0) {
+                                sessionStorage.setItem("citiesData", JSON.stringify(cities));
+                            }
+                        }
+
+                        if (cities.length === 0) {
+                            throw new Error("Keine Städte erhalten");
+                        }
+
+                        heimatstadtSelect.innerHTML = '<option value="">Bitte wählen …</option>';
+                        cities
+                            .slice()
+                            .sort((a, b) => a.name_de.localeCompare(b.name_de, "de"))
+                            .forEach((city) => heimatstadtSelect.add(new Option(city.name_de, city.slug)));
+                        heimatstadtSelect.disabled = false;
+                    } catch (error) {
+                        console.error("Fehler beim Laden der Städte:", error);
+                        heimatstadtSelect.innerHTML = '<option value="">Städte konnten nicht geladen werden</option>';
+                    }
+                }
+
+                ladeStaedte();
 
                 function pruefeUebereinstimmung() {
                     if (pswdWdhInput.value === "") {
@@ -142,9 +203,22 @@
                     markiere(pswdWdhInput);
                 });
 
+                //Datenschutz-Checkbox: kein Grün/Rot an Kästchen und Text (wie bei is-valid/is-invalid),
+                //nur der rote Hinweis darunter wird ein- bzw. ausgeblendet
+                const datenschutzFehler = document.getElementById("datenschutzFehler");
+
+                function markiereDatenschutz() {
+                    const gueltig = datenschutzCheckbox.checkValidity();
+                    datenschutzFehler.classList.toggle("d-block", !gueltig);
+                    datenschutzCheckbox.setAttribute("aria-invalid", String(!gueltig));
+                }
+
+                datenschutzCheckbox.addEventListener("change", markiereDatenschutz);
+
                 form.addEventListener("submit", (e) => {
                     pruefeUebereinstimmung();
                     [emailInput, pswdInput, pswdWdhInput].forEach(markiere);
+                    markiereDatenschutz();
 
                     if (!form.checkValidity()) {
                         e.preventDefault();

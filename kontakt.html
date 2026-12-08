@@ -43,24 +43,27 @@
                     <p class="lead text-muted">Haben Sie Fragen? Kontaktieren Sie uns!</p>
 
                     <form id="kontaktForm" class="needs-validation" novalidate>
+                        <!-- Legende für die Pflichtfeld-Markierung -->
+                        <p class="small text-muted mb-3"><span class="text-danger" aria-hidden="true">*</span> Pflichtfeld</p>
+
                         <div class="mb-3">
-                            <label for="name" class="form-label">Name</label>
-                            <input type="text" class="form-control" id="name" name="name" placeholder="Name eingeben">
+                            <label for="name" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="Name eingeben" minlength="2" autocomplete="name" required>
                             <div class="invalid-feedback">
                                 Bitte geben Sie Ihren Namen ein (mindestens 2 Zeichen).
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="email" class="form-label">E-Mail-Adresse</label>
-                            <input type="email" class="form-control" id="email" name="email">
+                            <label for="email" class="form-label">E-Mail-Adresse <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
                             <div class="invalid-feedback">
                                 Bitte geben Sie eine gültige E-Mail-Adresse ein.
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="message" class="form-label">Nachricht</label>
+                            <label for="message" class="form-label">Nachricht <span class="text-danger" aria-hidden="true">*</span></label>
                             <textarea class="form-control" id="message" name="massage" rows="4" minlength="10" placeholder="Ihre Nachricht" required></textarea>
                             <div class="invalid-feedback">
                                 Bitte geben Sie eine Nachricht ein (mindestens 10 Zeichen).
@@ -103,12 +106,20 @@
             const successBox = document.getElementById("kontakt-success-box");
             const felder = [nameInput, emailInput, messageInput];
 
+            //minlength des Browsers zählt Leerzeichen mit: hier zusätzlich ohne führende/folgende Leerzeichen prüfen
             function pruefeLeerzeichen(input) {
                 if (input.type === "email") return;
-                input.setCustomValidity(
-                    input.value.length > 0 && input.value.trim() === ""
-                    ? "Nur Leerzeichen sind nicht erlaubt."                        : ""
-                );
+
+                const laenge = input.value.trim().length;
+                let meldung = "";
+
+                if (input.value.length > 0 && laenge === 0) {
+                    meldung = "Nur Leerzeichen sind nicht erlaubt.";
+                } else if (input.minLength > 0 && laenge > 0 && laenge < input.minLength) {
+                    meldung = `Bitte mindestens ${input.minLength} Zeichen eingeben (Leerzeichen am Anfang und Ende zählen nicht).`;
+                }
+
+                input.setCustomValidity(meldung);
             }
 
             function markiere(input) {
