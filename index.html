@@ -9,6 +9,8 @@
         <link rel="stylesheet" href="css/map.css">
         <script type="importmap">{"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.2/dist/leaflet.js"}}</script>
         <script src="js/auth.js"></script>
+        <!-- Chart.js (Diagramm-Bibliothek): defer -> wird vor map.js (Modul, ebenfalls verzögert) ausgeführt -->
+        <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE" crossorigin="anonymous"></script>
         <script type="module" src="js/map.js"></script>
     </head>
     <body class="d-flex flex-column min-vh-100">
@@ -119,9 +121,38 @@
 
             <!-- Ladesäulen als Kacheln mit serverseitiger Paginierung (js/stationCards.js) -->
             <section id="stationsSection" class="mb-4" aria-labelledby="stationsHeading">
-                <div class="mb-3">
-                    <h2 id="stationsHeading" class="h4 mb-1">Ladesäulen</h2>
-                    <p id="stationsInfo" class="text-muted small mb-0" aria-live="polite">Wählen Sie eine Stadt aus.</p>
+                <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+                    <div>
+                        <h2 id="stationsHeading" class="h4 mb-1">Ladesäulen</h2>
+                        <p id="stationsInfo" class="text-muted small mb-0" aria-live="polite">Wählen Sie eine Stadt aus.</p>
+                    </div>
+                    <!-- Statistik ein-/ausblenden (Bootstrap Collapse), ohne gewählte Stadt deaktiviert -->
+                    <button id="chartToggle" type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2"
+                            data-bs-toggle="collapse" data-bs-target="#chartCollapse" aria-expanded="false" aria-controls="chartCollapse" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M7.5 1.018a7 7 0 0 0-4.79 11.566L7.5 7.793zm1 0V7.5h6.482A7 7 0 0 0 8.5 1.018M14.982 8.5H8.207l-4.79 4.79A7 7 0 0 0 14.982 8.5M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8"/>
+                        </svg>
+                        <span id="chartToggleText">Statistik anzeigen</span>
+                    </button>
+                </div>
+
+                <!-- Statistik: Doughnut-Diagramm (Chart.js, js/stationChart.js) und Kennzahlen -->
+                <div id="chartCollapse" class="collapse">
+                    <div class="card card-body shadow-sm mb-3">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-12 col-md-5 col-lg-4">
+                                <div class="chart-box mx-auto">
+                                    <canvas id="chargingChart" role="img" aria-label="Diagramm: Normal- und Schnellladen"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-7 col-lg-8">
+                                <h3 id="chartTitle" class="h6 mb-3">Normal- und Schnellladen</h3>
+                                <dl id="chartSummary" class="row small mb-2"></dl>
+                                <p id="chartStatus" class="small text-muted mb-0" aria-live="polite"></p>
+                                <p class="small text-muted mb-0">Tipp: Klicken Sie im Diagramm auf „Schnellladen“, um nur Schnelllader anzuzeigen.</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="stationCards" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3"></div>

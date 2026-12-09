@@ -3,6 +3,7 @@
 //nötige Imports
 import {CircleMarker, DefaultIcon, LayerGroup, LeafletMap, Marker, TileLayer} from 'leaflet';
 import {escapeHtml, initStationCards, refreshFavoriteHearts, showCityPrompt, showCityStations, showStationList, stationBadges} from './stationCards.js';
+import {initStationChart, updateStationChart} from './stationChart.js';
   
   //Login-Abfrage
     //alert(Auth.isLoggedIn());
@@ -284,6 +285,9 @@ import {escapeHtml, initStationCards, refreshFavoriteHearts, showCityPrompt, sho
         renderFavoritesList();
       }
 
+      //Diagramm: Zahlen der gewählten Stadt, Schnellladen hervorheben, wenn der Filter aktiv ist
+      updateStationChart(selectedCity, filters.fastOnly);
+
       if (!selectedCity) {
         //Übersicht: mit "Nur Favoriten" alle Favoriten aus allen Städten zeigen, sonst Hinweis "Stadt wählen"
         if (filters.favoritesOnly) {
@@ -366,7 +370,16 @@ import {escapeHtml, initStationCards, refreshFavoriteHearts, showCityPrompt, sho
     fastOnlySwitch.addEventListener("change", () => {
       filters.fastOnly = fastOnlySwitch.checked;
       applyMarkerFilter();
-      refreshCards(); //aktualisiert auch die Favoritenliste
+      refreshCards(); //aktualisiert auch Favoritenliste und Diagramm
+    });
+
+    //Diagramm: Klick auf "Schnellladen" schaltet den Schalter um (als hätte man ihn selbst geklickt)
+    initStationChart({
+      loadStations: loadCityStations,
+      onFastSliceClick: () => {
+        fastOnlySwitch.checked = !fastOnlySwitch.checked;
+        fastOnlySwitch.dispatchEvent(new Event("change"));
+      }
     });
 
   //Schalter "Nur Favoriten": nur eingeloggt sichtbar, filtert Marker und Kacheln
