@@ -52,6 +52,32 @@
                  Favoriten-Sidebar (nur eingeloggt, col-lg-4) rechts daneben -->
             <div id="mapContents" class="card shadow-sm mb-4">
                 <div class="card-body">
+                    <!-- Bedienleiste: wirkt auf Karte und Kacheln -->
+                    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+                        <div>
+                            <label for="citySelect" class="form-label small mb-1">Stadt</label>
+                            <select id="citySelect" class="form-select" disabled>
+                                <option value="">Städte werden geladen …</option>
+                            </select>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="fastOnlySwitch">
+                            <label class="form-check-label" for="fastOnlySwitch">Nur Schnelllader</label>
+                        </div>
+                        <!-- nur eingeloggt sichtbar (js/map.js blendet ihn ein) -->
+                        <div id="favoritesOnlyWrapper" class="form-check form-switch mb-2 d-none">
+                            <input class="form-check-input" type="checkbox" role="switch" id="favoritesOnlySwitch">
+                            <label class="form-check-label" for="favoritesOnlySwitch">Nur Favoriten</label>
+                        </div>
+                        <button id="nearbyButton" type="button" class="btn btn-outline-primary d-inline-flex align-items-center gap-2" aria-pressed="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
+                            </svg>
+                            <span id="nearbyButtonText">Ladesäulen in meiner Nähe</span>
+                        </button>
+                        <p id="nearbyMessage" class="small w-100 mb-0 d-none" role="status"></p>
+                    </div>
+
                     <div id="mapCard" class="row g-3">
                         <div class="col-12 col-lg">
                             <div id="map" class="rounded shadow-sm bg-body-secondary"></div>
@@ -69,8 +95,14 @@
                                 <div class="offcanvas-body">
                                     <div id="favoritesPanel" class="w-100 bg-light p-3 rounded shadow-sm overflow-auto">
                                         <h2 class="h5 mb-3 d-none d-lg-block">Meine Favoriten</h2>
+                                        <!-- Filter: nur Favoriten der Stadt, die gerade in Karte/Kacheln gewählt ist -->
+                                        <div class="form-check form-switch small mb-3">
+                                            <input class="form-check-input" type="checkbox" role="switch" id="favCityOnlySwitch" disabled>
+                                            <label class="form-check-label" for="favCityOnlySwitch" id="favCityOnlyLabel">Nur Favoriten der gewählten Stadt</label>
+                                        </div>
                                         <button id="btn-delete" type="button" class="btn btn-outline-danger btn-sm w-100 mb-3 d-none"></button>
-                                        <div id="fav-list" class="list-group"></div>
+                                        <!-- Favoriten als kleine Kacheln im Stil der Ladesäulen-Kacheln -->
+                                        <div id="fav-list" class="d-grid gap-2"></div>
                                     </div>
                                 </div>
                             </aside>
@@ -87,17 +119,9 @@
 
             <!-- Ladesäulen als Kacheln mit serverseitiger Paginierung (js/stationCards.js) -->
             <section id="stationsSection" class="mb-4" aria-labelledby="stationsHeading">
-                <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
-                    <div>
-                        <h2 id="stationsHeading" class="h4 mb-1">Ladesäulen</h2>
-                        <p id="stationsInfo" class="text-muted small mb-0" aria-live="polite">Wählen Sie eine Stadt aus.</p>
-                    </div>
-                    <div>
-                        <label for="citySelect" class="form-label small mb-1">Stadt</label>
-                        <select id="citySelect" class="form-select" disabled>
-                            <option value="">Städte werden geladen …</option>
-                        </select>
-                    </div>
+                <div class="mb-3">
+                    <h2 id="stationsHeading" class="h4 mb-1">Ladesäulen</h2>
+                    <p id="stationsInfo" class="text-muted small mb-0" aria-live="polite">Wählen Sie eine Stadt aus.</p>
                 </div>
 
                 <div id="stationCards" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3"></div>
@@ -105,6 +129,13 @@
                 <nav class="mt-3" aria-label="Seiten der Ladesäulen-Liste">
                     <ul id="stationsPagination" class="pagination justify-content-center flex-wrap mb-0"></ul>
                 </nav>
+
+                <!-- Quellenangabe: Lizenz CC BY 4.0 verlangt die Nennung der Bundesnetzagentur -->
+                <p class="small text-muted text-center mt-3 mb-0">
+                    Ladesäulendaten: <a href="https://www.bundesnetzagentur.de/" class="link-secondary" target="_blank" rel="noopener">Bundesnetzagentur</a>,
+                    Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" class="link-secondary" target="_blank" rel="noopener">CC BY 4.0</a>,
+                    bereitgestellt über <a href="https://infranode.dev/" class="link-secondary" target="_blank" rel="noopener">InfraNode</a>
+                </p>
             </section>
         </main>
 
